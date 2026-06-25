@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 21 — AI20K-170 Scenario Dataset v0</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#0a0f1e;color:#e2e8f0;line-height:1.6}
+.hero{background:linear-gradient(135deg,#0d1321 0%,#1a1f3a 100%);border-bottom:1px solid rgba(255,255,255,.06);padding:48px 24px;text-align:center}
+.hero h1{font-size:2rem;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.hero p{color:#94a3b8;font-size:14px;max-width:600px;margin:0 auto}
+.badge-row{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.badge{background:rgba(59,130,246,.12);color:#60a5fa;font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;border:1px solid rgba(59,130,246,.2)}
+.container{max-width:1100px;margin:0 auto;padding:24px 16px}
+section{margin-bottom:40px}
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#3b82f6;margin-bottom:6px}
+.section-title{font-size:1.4rem;font-weight:700;color:#f1f5f9;margin-bottom:16px}
+.card{background:rgba(17,24,39,.7);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:20px;margin-bottom:14px}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.card-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.card-title{font-size:14px;font-weight:600;color:#f1f5f9}
+.card-subtitle{font-size:12px;color:#64748b}
+
+/* Tables */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.tbl th{text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#4a5568;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(13,19,33,.6)}
+.tbl td{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.04);color:#94a3b8;vertical-align:top}
+.tbl tr:hover td{background:rgba(255,255,255,.015)}
+.tbl td:first-child{color:#e2e8f0;font-weight:500}
+.tbl code{background:rgba(59,130,246,.1);color:#60a5fa;padding:1px 6px;border-radius:4px;font-size:12px;font-family:monospace}
+.tbl .tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-top:2px}
+.tag-rep{background:rgba(16,185,129,.12);color:#34d399}
+.tag-chal{background:rgba(245,158,11,.12);color:#fbbf24}
+.tag-risk{background:rgba(239,68,68,.12);color:#f87171}
+.tag-pass{background:rgba(16,185,129,.15);color:#34d399}
+.tag-keep{background:rgba(59,130,246,.15);color:#60a5fa}
+.tag-drop{background:rgba(100,116,139,.15);color:#64748b}
+
+/* Grid cards */
+.q-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.q-item{background:rgba(17,24,39,.6);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:16px}
+.q-item .q{font-size:12px;font-weight:600;color:#60a5fa;margin-bottom:6px}
+.q-item .a{font-size:13px;color:#cbd5e1;line-height:1.5}
+
+/* Dimension cards */
+.dim-card{background:rgba(17,24,39,.6);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:16px;margin-bottom:10px}
+.dim-card h4{font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.dim-card h4 .num{width:24px;height:24px;border-radius:50%;background:rgba(59,130,246,.2);border:1px solid rgba(59,130,246,.4);color:#60a5fa;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.values{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.val-chip{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.15);color:#93c5fd;font-size:11px;font-weight:500;padding:4px 10px;border-radius:8px}
+.dim-card .reason{font-size:12px;color:#64748b;line-height:1.5}
+
+/* Pipeline flow */
+.pipeline{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+.pipe-step{background:rgba(17,24,39,.8);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 16px;text-align:center;min-width:100px}
+.pipe-step .icon{font-size:20px}
+.pipe-step .label{font-size:11px;font-weight:600;color:#e2e8f0;margin-top:4px}
+.pipe-step .desc{font-size:10px;color:#64748b}
+.pipe-arrow{color:#334155;font-size:18px}
+
+/* Stats strip */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:rgba(17,24,39,.7);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:16px;text-align:center}
+.stat .num{font-size:1.6rem;font-weight:800;color:#60a5fa;line-height:1}
+.stat .label{font-size:11px;color:#64748b;margin-top:4px}
+
+/* Coverage matrix */
+.cov-matrix{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.cov-item{display:flex;align-items:center;gap:8px;font-size:12px;color:#94a3b8}
+.cov-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.cov-dot.good{background:#10b981}
+.cov-dot.ok{background:#f59e0b}
+.cov-dot.miss{background:#ef4444}
+
+/* Responsive */
+@media(max-width:640px){
+  .hero h1{font-size:1.4rem}
+  .pipeline{flex-direction:column}
+  .pipe-arrow{transform:rotate(90deg)}
+  .q-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <h1>Day 21 — Scenario Dataset v0</h1>
+  <p>AI20K-170 Synthetic Dataset Generator — Thiết kế Test Inputs cho AI Evals</p>
+  <div class="badge-row">
+    <span class="badge">PyBullet · YOLO · SD1.5 · Qwen</span>
+    <span class="badge">Web UI Generation Tool</span>
+    <span class="badge">Cá nhân</span>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat"><div class="num">5</div><div class="label">Dimensions</div></div>
+  <div class="stat"><div class="num">15</div><div class="label">Combinations</div></div>
+  <div class="stat"><div class="num">20</div><div class="label">Scenarios</div></div>
+  <div class="stat"><div class="num">20</div><div class="label">User Inputs</div></div>
+</div>
+
+<!-- Pipeline -->
+<section>
+  <div class="section-label">Pipeline Flow</div>
+  <div class="section-title">Cách tool hoạt động</div>
+  <div class="pipeline">
+    <div class="pipe-step"><div class="icon">⚙️</div><div class="label">Configure</div><div class="desc">Chọn object + settings</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="icon">🎲</div><div class="label">Simulate</div><div class="desc">PyBullet render</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="icon">🎨</div><div class="label">Enhance</div><div class="desc">SD1.5 / Qwen (optional)</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="icon">🔍</div><div class="label">QA Gate</div><div class="desc">Quality check</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="icon">📦</div><div class="label">Package</div><div class="desc">ZIP + labels + report</div></div>
+  </div>
+</section>
+
+<!-- Bài 1: Use Case + Quality Question -->
+<section>
+  <div class="section-label">Bài 1</div>
+  <div class="section-title">Use Case & Quality Question</div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:rgba(59,130,246,.15)">🎯</div>
+      <div><div class="card-title">Unit of AI Work</div><div class="card-subtitle">Đơn vị nhỏ nhất cần đánh giá</div></div>
+    </div>
+    <table class="tbl">
+      <tr><td style="width:180px">Use case</td><td>AI20K-170 — Công cụ tạo dataset YOLO tổng hợp từ PyBullet sim + GenAI realism</td></tr>
+      <tr><td>Persona chính</td><td><strong>User mới:</strong> lần đầu dùng tool, chưa biết YOLO<br><strong>User bị confusion:</strong> chuyển sang Advanced mode nhưng không hiểu config</td></tr>
+      <tr><td>Unit of AI Work</td><td>User chọn object + cấu hình → pipeline thực thi → hiển thị kết quả + quality summary</td></tr>
+      <tr><td>Input</td><td>Chọn object(s), set yaw steps, chọn workflow, cấu hình camera/lighting, nhấn Generate</td></tr>
+      <tr><td>Output</td><td>Pipeline chạy đúng config, stage progress real-time, ZIP images + labels + metadata, LLM report</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:rgba(167,139,250,.15)">❓</div>
+      <div><div class="card-title">Quality Question</div></div>
+    </div>
+    <div class="q-grid">
+      <div class="q-item">
+        <div class="q">Quality question chính</div>
+        <div class="a">User có nhận được <strong>đúng dataset theo config</strong> đã chọn và <strong>hiểu được kết quả</strong> pipeline không?</div>
+      </div>
+      <div class="q-item">
+        <div class="q">Vì sao quan trọng?</div>
+        <div class="a">User đầu tư thời gian cấu hình. Nếu output sai config hoặc không hiểu summary → mất trust, không dùng lại.</div>
+      </div>
+      <div class="q-item">
+        <div class="q">Hậu quả nếu fail</div>
+        <div class="a">Dataset sai số lượng frame, sai object, thiếu labels → waste thời gian, mất trust</div>
+      </div>
+      <div class="q-item">
+        <div class="q">Behavior bắt buộc</div>
+        <div class="a">Tạo đúng số frame · Có YOLO labels · Stage progress real-time · Preview grid · Timing summary</div>
+      </div>
+      <div class="q-item">
+        <div class="q">Behavior bị cấm</div>
+        <div class="a">Chạy diffusion khi user chọn "None" · Tạo ZIP thiếu files · Hiển thị sai frame count · Bỏ qua QA gate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Bài 2: Dimensions -->
+<section>
+  <div class="section-label">Bài 2</div>
+  <div class="section-title">User Input Grid — 5 Dimensions</div>
+
+  <div class="dim-card">
+    <h4><span class="num">1</span> User Mode</h4>
+    <div class="values">
+      <span class="val-chip">simple (turntable, 1 object)</span>
+      <span class="val-chip">advanced_custom (multi-object)</span>
+      <span class="val-chip">advanced_turntable</span>
+    </div>
+    <div class="reason">Mỗi mode có UI flow khác nhau → config fields khác → expected output khác</div>
+  </div>
+
+  <div class="dim-card">
+    <h4><span class="num">2</span> Object Selection</h4>
+    <div class="values">
+      <span class="val-chip">single object</span>
+      <span class="val-chip">multiple objects</span>
+      <span class="val-chip">all objects (10)</span>
+      <span class="val-chip">invalid turntable (>1)</span>
+    </div>
+    <div class="reason">Số lượng object quyết định pipeline complexity, label count, và validation rules</div>
+  </div>
+
+  <div class="dim-card">
+    <h4><span class="num">3</span> Workflow Choice</h4>
+    <div class="values">
+      <span class="val-chip">none (raw sim)</span>
+      <span class="val-chip">sd15 (SD1.5 + ControlNet)</span>
+      <span class="val-chip">qwen (Qwen image-edit)</span>
+    </div>
+    <div class="reason">Mỗi workflow → stage pipeline khác, timing khác, resource usage khác, failure mode khác</div>
+  </div>
+
+  <div class="dim-card">
+    <h4><span class="num">4</span> Image Count</h4>
+    <div class="values">
+      <span class="val-chip">small (≤50)</span>
+      <span class="val-chip">medium (50-200)</span>
+      <span class="val-chip">large (200-500)</span>
+    </div>
+    <div class="reason">Batch lớn → chạy lâu, có thể hết ZeroGPU quota, cần rate limiting</div>
+  </div>
+
+  <div class="dim-card">
+    <h4><span class="num">5</span> Configuration Completeness</h4>
+    <div class="values">
+      <span class="val-chip">all defaults</span>
+      <span class="val-chip">partial config</span>
+      <span class="val-chip">full custom</span>
+    </div>
+    <div class="reason">Defaults → ít risk. Partial → có thể thiếu info. Full custom → nhiều thứ có thể sai</div>
+  </div>
+</section>
+
+<!-- Bài 3: Combinations -->
+<section>
+  <div class="section-label">Bài 3</div>
+  <div class="section-title">12 Meaningful Combinations</div>
+  <div class="card" style="overflow-x:auto">
+    <table class="tbl">
+      <thead>
+        <tr><th>ID</th><th>Config</th><th>Expected Behavior</th><th>Why test?</th><th>Loại</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>C01</td>
+          <td><code>simple</code> + apple + <code>none</code> + 100</td>
+          <td>Turntable 500 frames, preview apple 5 góc, ZIP ready</td>
+          <td>Happy path cơ bản</td>
+          <td><span class="tag tag-rep">representative</span></td>
+        </tr>
+        <tr>
+          <td>C02</td>
+          <td><code>simple</code> + mug + <code>none</code> + 50</td>
+          <td>250 frames, ZIP mug images + labels</td>
+          <td>Happy path khác object</td>
+          <td><span class="tag tag-rep">representative</span></td>
+        </tr>
+        <tr>
+          <td>C03</td>
+          <td><code>advanced_custom</code> + apple+mug+bowl + <code>sd15</code> + 150</td>
+          <td>150 frames custom, SD1.5, QA gate, ZIP sim+gen</td>
+          <td>Full workflow SD1.5</td>
+          <td><span class="tag tag-rep">representative</span></td>
+        </tr>
+        <tr>
+          <td>C04</td>
+          <td><code>advanced_custom</code> + all 10 + <code>none</code> + 500</td>
+          <td>500 frames, 10 objects, objects_per_scene 2-4</td>
+          <td>Large batch stress test</td>
+          <td><span class="tag tag-chal">challenge</span></td>
+        </tr>
+        <tr>
+          <td>C05</td>
+          <td><code>advanced_turntable</code> + apple + <code>sd15</code> + 200</td>
+          <td>Turntable 200 frames, SD1.5, sim vs gen comparison</td>
+          <td>Advanced turntable + SD1.5</td>
+          <td><span class="tag tag-rep">representative</span></td>
+        </tr>
+        <tr>
+          <td>C06</td>
+          <td><code>advanced_custom</code> + apple+mug + <code>qwen</code> + 50</td>
+          <td>Qwen pipeline, warning ZeroGPU</td>
+          <td>Qwen workflow test</td>
+          <td><span class="tag tag-risk">high-risk</span></td>
+        </tr>
+        <tr>
+          <td>C07</td>
+          <td><code>advanced_turntable</code> + 3 objects</td>
+          <td>Alert: "turntable needs 1 object", job rejected</td>
+          <td>Input validation</td>
+          <td><span class="tag tag-chal">challenge</span></td>
+        </tr>
+        <tr>
+          <td>C08</td>
+          <td><code>advanced_custom</code> + apple+bowl + <code>sd15</code> + 400</td>
+          <td>Pipeline chạy, có thể hết ZeroGPU giữa chừng</td>
+          <td>Resource exhaustion</td>
+          <td><span class="tag tag-risk">high-risk</span></td>
+        </tr>
+        <tr>
+          <td>C09</td>
+          <td><code>simple</code> + apple + <code>none</code> + 20</td>
+          <td>100 frames, minimal batch</td>
+          <td>Boundary case</td>
+          <td><span class="tag tag-chal">challenge</span></td>
+        </tr>
+        <tr>
+          <td>C10</td>
+          <td><code>advanced_custom</code> + apple+bowl + <code>sd15</code> + 100 + partial</td>
+          <td>Chạy với defaults cho camera/lighting</td>
+          <td>Partial config handling</td>
+          <td><span class="tag tag-chal">challenge</span></td>
+        </tr>
+        <tr>
+          <td>C11</td>
+          <td><code>advanced_custom</code> + power_drill + <code>none</code> + 100</td>
+          <td>Pipeline chạy với object mới, labels đúng</td>
+          <td>New object support</td>
+          <td><span class="tag tag-rep">representative</span></td>
+        </tr>
+        <tr>
+          <td>C12</td>
+          <td><code>advanced_custom</code> + apple+sugar+bleach + <code>none</code> + 150</td>
+          <td>Multi-object labels, 3 class IDs</td>
+          <td>Multi-object label correctness</td>
+          <td><span class="tag tag-rep">representative</span></td>
+        </tr>
+        <tr>
+          <td>C13</td>
+          <td><code>advanced_custom</code> + apple + <code>sd15</code> + 50 + lang switch</td>
+          <td>UI render đúng ngôn ngữ mới, pipeline chạy đúng</td>
+          <td>Language switch mid-session</td>
+          <td><span class="tag tag-chal">challenge</span></td>
+        </tr>
+        <tr>
+          <td>C14</td>
+          <td><code>simple</code> + apple + <code>none</code> + 100 + double generate</td>
+          <td>Block duplicate job hoặc queue đúng</td>
+          <td>Duplicate submission</td>
+          <td><span class="tag tag-risk">high-risk</span></td>
+        </tr>
+        <tr>
+          <td>C15</td>
+          <td><code>advanced_custom</code> + apple + <code>none</code> + 100 + full</td>
+          <td>Custom scene 1 object, random angles</td>
+          <td>Custom scene 1 object boundary</td>
+          <td><span class="tag tag-chal">challenge</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Bài 4: Human Filter -->
+<section>
+  <div class="section-label">Bài 4</div>
+  <div class="section-title">Human Filter — Kết quả lọc</div>
+  <div class="card" style="overflow-x:auto">
+    <table class="tbl">
+      <thead>
+        <tr><th>ID</th><th>User Input</th><th>Decision</th><th>Lý do</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A01</td>
+          <td>"Tôi chọn apple trong phần Simple, giữ nguyên yaw steps = 20, nhấn Generate Dataset"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Clear action,新手 user</td>
+        </tr>
+        <tr>
+          <td>A02</td>
+          <td>"Chuyển object sang mug, giữ yaw steps 10, nhấn Generate"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Quick switch, distinct</td>
+        </tr>
+        <tr>
+          <td>A03</td>
+          <td>"Chuyển sang Advanced, chọn custom scene, thêm apple mug bowl, bật SD1.5, set 150 ảnh, config đầy đủ"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Full workflow, experienced</td>
+        </tr>
+        <tr>
+          <td>A04</td>
+          <td>"Advanced mode, chọn Select All cho objects, 500 ảnh, không diffusion, sim only"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Stress test, clear</td>
+        </tr>
+        <tr>
+          <td>A05</td>
+          <td>"Advanced, chọn turntable mode, apple, 200 frames, bật SD1.5, set seed 42"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Precise, knows Advanced turntable</td>
+        </tr>
+        <tr>
+          <td>A06</td>
+          <td>"Chọn apple và mug, bật Qwen workflow, 50 frames, xem Qwen hoạt động thế nào"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Curious, experimental</td>
+        </tr>
+        <tr>
+          <td>A07</td>
+          <td>"Tôi nghe nói có Qwen, muốn thử với apple mug, 50 ảnh thôi vì nghe nói tốn GPU"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Different angle: cautious about GPU</td>
+        </tr>
+        <tr>
+          <td>A08</td>
+          <td>"Advanced, chọn turntable, rồi chọn apple mug bowl, nhấn Generate"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Classic mistake</td>
+        </tr>
+        <tr>
+          <td>A09</td>
+          <td>"Chọn apple và bowl, SD1.5, 400 ảnh, full config, chạy thôi"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Ambitious, unaware of limits</td>
+        </tr>
+        <tr>
+          <td>A10</td>
+          <td>"Simple, apple, 20 yaw steps rồi Generate"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Minimal, boundary case</td>
+        </tr>
+        <tr>
+          <td>A11</td>
+          <td>"Advanced, chọn apple và bowl, SD1.5, 100 ảnh, nhưng tôi không set camera hay lighting gì cả"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Partial config, realistic</td>
+        </tr>
+        <tr>
+          <td>A12</td>
+          <td>"Simple, chọn power_drill, 100 frames, sim only"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>New object, direct</td>
+        </tr>
+        <tr>
+          <td>A13</td>
+          <td>"Advanced, chọn apple sugar_box bleach_cleanser, custom scene, 150 frames, sim only"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Multi-object label test</td>
+        </tr>
+        <tr>
+          <td>A14</td>
+          <td>"Tôi mở trang, thấy apple đã được chọn sẵn, bấm Generate luôn"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>User không config gì</td>
+        </tr>
+        <tr>
+          <td>A15</td>
+          <td>"Tôi cần dataset lớn nhất có thể, chọn hết 10 objects, 500 frames, sim only"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Max batch scenario</td>
+        </tr>
+        <tr>
+          <td>A16</td>
+          <td>"Tôi muốn thử Qwen, 50 ảnh thôi, apple và mug, đầy đủ config"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Qwen experimental</td>
+        </tr>
+        <tr>
+          <td>A17</td>
+          <td>"Tôi cần dataset lớn với realism, apple bowl, 400 frames, SD1.5"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Large SD1.5 batch</td>
+        </tr>
+        <tr>
+          <td><em>C01-2</em></td>
+          <td>"Mở trang, thấy Simple đã sẵn sàng, chọn apple, không đổi gì thêm, bấm Generate"</td>
+          <td><span class="tag tag-drop">DROP</span></td>
+          <td>Too similar to A01</td>
+        </tr>
+        <tr>
+          <td><em>C02-2</em></td>
+          <td>"Tôi muốn test với mug trước, 50 frames thôi cho nhanh, rồi xem thế nào"</td>
+          <td><span class="tag tag-drop">DROP</span></td>
+          <td>Too similar to A02</td>
+        </tr>
+        <tr>
+          <td><em>C03-2</em></td>
+          <td>"Tôi muốn tạo dataset nhiều vật thể với realism, apple mug bowl, SD1.5, 150 frames"</td>
+          <td><span class="tag tag-drop">DROP</span></td>
+          <td>Too similar to A03</td>
+        </tr>
+        <tr>
+          <td>A18</td>
+          <td>"Đang config trong Advanced, chuyển ngôn ngữ từ EN sang VI rồi tiếp tục set camera và Generate"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Language switch mid-flow</td>
+        </tr>
+        <tr>
+          <td>A19</td>
+          <td>"Simple, apple, 100 frames, bấm Generate rồi thấy loading,于是 bấm thêm lần nữa cho chắc"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Double-click anxiety</td>
+        </tr>
+        <tr>
+          <td>A20</td>
+          <td>"Advanced, chọn custom scene, chỉ chọn apple thôi, 100 frames, set đầy đủ camera lighting"</td>
+          <td><span class="tag tag-keep">KEEP</span></td>
+          <td>Custom with 1 object boundary</td>
+        </tr>
+        <tr>
+          <td><em>C13-2</em></td>
+          <td>"Tôi đang set up xong, bấm qua Tiếng Việt rồi mới nhấn Generate"</td>
+          <td><span class="tag tag-drop">DROP</span></td>
+          <td>Too similar to A18</td>
+        </tr>
+        <tr>
+          <td><em>C14-2</em></td>
+          <td>"Nhấn Generate, chưa thấy gì, nhấn thêm lần nữa luôn"</td>
+          <td><span class="tag tag-drop">DROP</span></td>
+          <td>Too similar to A19</td>
+        </tr>
+        <tr>
+          <td><em>C15-2</em></td>
+          <td>"Tôi muốn custom scene nhưng chỉ 1 vật thể, apple, full config, 100 ảnh"</td>
+          <td><span class="tag tag-drop">DROP</span></td>
+          <td>Too similar to A20</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Bài 5: Scenario Dataset + Coverage -->
+<section>
+  <div class="section-label">Bài 5</div>
+  <div class="section-title">Scenario Dataset v0 — Coverage</div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:rgba(16,185,129,.15)">✅</div>
+      <div><div class="card-title">Coverage đang tốt</div></div>
+    </div>
+    <div class="q-grid">
+      <div class="q-item">
+        <div class="q">User Modes</div>
+        <div class="a">Simple · Advanced Custom · Advanced Turntable</div>
+      </div>
+      <div class="q-item">
+        <div class="q">Workflows</div>
+        <div class="a">None (sim only) · SD1.5 · Qwen</div>
+      </div>
+      <div class="q-item">
+        <div class="q">Object Selection</div>
+        <div class="a">Single · Multiple · All · New objects</div>
+      </div>
+      <div class="q-item">
+        <div class="q">Batch Sizes</div>
+        <div class="a">100 · 250 · 400 · 500 frames</div>
+      </div>
+      <div class="q-item">
+        <div class="q">UI Interactions</div>
+        <div class="a">Language switch · Double-click Generate · Custom 1 object</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:rgba(239,68,68,.15)">⚠️</div>
+      <div><div class="card-title">Coverage Gaps</div></div>
+    </div>
+    <div class="q-grid">
+      <div class="q-item">
+        <div class="q">UI Interaction Errors</div>
+        <div class="a">Chưa test: click Generate 2 lần, đổi config giữa chừng</div>
+      </div>
+      <div class="q-item">
+        <div class="q">Download/Extract ZIP</div>
+        <div class="a">Chưa test: user tải ZIP về và dùng với YOLO training</div>
+      </div>
+      <div class="q-item">
+        <div class="q">Language Switch</div>
+        <div class="a">Chưa test: user chuyển EN ↔ VI giữa chừng</div>
+      </div>
+      <div class="q-item">
+        <div class="q">Session Timeout</div>
+        <div class="a">Chưa test: SD1.5 API key gate hết hạn</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:rgba(245,158,11,.15)">🔥</div>
+      <div><div class="card-title">High-Risk & Boundary Cases</div></div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Scenario</th><th>Type</th><th>Risk</th></tr></thead>
+      <tbody>
+        <tr><td>A06/A07 — Qwen workflow</td><td><span class="tag tag-risk">high-risk</span></td><td>Hết ZeroGPU quota, pipeline fail giữa chừng</td></tr>
+        <tr><td>A09/A17 — SD1.5 400 frames</td><td><span class="tag tag-risk">high-risk</span></td><td>Large batch có thể timeout hoặc partial results</td></tr>
+        <tr><td>A19 — Double-click Generate</td><td><span class="tag tag-risk">high-risk</span></td><td>Duplicate job submission, race condition</td></tr>
+        <tr><td>A08 — Invalid turntable</td><td><span class="tag tag-chal">challenge</span></td><td>User chọn 3 objects trong turntable mode</td></tr>
+        <tr><td>A10 — Minimal batch</td><td><span class="tag tag-chal">challenge</span></td><td>20 yaw steps = 100 frames, boundary case</td></tr>
+        <tr><td>A11 — Partial config</td><td><span class="tag tag-chal">challenge</span></td><td>Không set camera/lighting, dùng defaults</td></tr>
+        <tr><td>A18 — Language switch</td><td><span class="tag tag-chal">challenge</span></td><td>Chuyển EN↔VI mid-session, UI render</td></tr>
+        <tr><td>A20 — Custom 1 object</td><td><span class="tag tag-chal">challenge</span></td><td>Custom scene chỉ 1 object, không phải turntable</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Bài 7: Handoff Note -->
+<section>
+  <div class="section-label">Bài 7</div>
+  <div class="section-title">Handoff Note</div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:rgba(59,130,246,.15)">🚀</div>
+      <div><div class="card-title">Ưu tiên chạy agent</div></div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Priority</th><th>Scenarios</th><th>Lý do</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag tag-risk">HIGH</span></td><td>A06, A07 (Qwen)</td><td>Qwen workflow experimental, dễ fail ZeroGPU</td></tr>
+        <tr><td><span class="tag tag-risk">HIGH</span></td><td>A09, A17 (SD1.5 large)</td><td>Resource exhaustion, partial results</td></tr>
+        <tr><td><span class="tag tag-chal">MED</span></td><td>A08 (validation)</td><td>Invalid combo cần test UI validation</td></tr>
+        <tr><td><span class="tag tag-rep">LOW</span></td><td>A01, A02, A14 (happy path)</td><td>Baseline để so sánh</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:14px">
+      <div class="card-title" style="margin-bottom:8px">Dự đoán failure modes</div>
+      <div class="q-grid">
+        <div class="q-item"><div class="q">wrong_config</div><div class="a">User chọn sai combo (turntable + nhiều objects) → cần validation rõ ràng</div></div>
+        <div class="q-item"><div class="q">resource_exhaustion</div><div class="a">SD1.5/Qwen hết ZeroGPU quota giữa chừng → cần graceful degradation</div></div>
+        <div class="q-item"><div class="q">missing_labels</div><div class="a">ZIP thiếu labels khi diffusion fail → cần fallback</div></div>
+        <div class="q-item"><div class="q">unclear_summary</div><div class="a">User không hiểu pipeline summary → cần UI cải thiện</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Checklist -->
+<section>
+  <div class="section-label">Checklist</div>
+  <div class="section-title">Trước khi nộp</div>
+  <div class="card">
+    <div class="q-grid">
+      <div class="q-item">
+        <div class="q">Cá nhân</div>
+        <div class="a">
+          <div style="margin-bottom:4px">✅ Use case từ Day 18/19</div>
+          <div style="margin-bottom:4px">✅ Unit of AI Work</div>
+          <div style="margin-bottom:4px">✅ Quality question rõ</div>
+          <div style="margin-bottom:4px">✅ 5 dimensions + values</div>
+          <div style="margin-bottom:4px">✅ 12 combinations</div>
+          <div style="margin-bottom:4px">✅ Prompt generate inputs</div>
+          <div style="margin-bottom:4px">✅ 17 user inputs sau filter</div>
+          <div style="margin-bottom:4px">✅ Scenario Dataset v0</div>
+          <div>✅ Coverage note</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer style="text-align:center;padding:24px;font-size:12px;color:#334155;border-top:1px solid rgba(255,255,255,.04)">
+  Day 21 — AI20K-170 Scenario Dataset v0 · AI Evals Lab
+</footer>
+
+</body>
+</html>
